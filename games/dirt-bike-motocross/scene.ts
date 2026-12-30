@@ -5,6 +5,7 @@ import { createSky } from '@/render3d/sky';
 import { disposeTree } from '@/render3d/stage';
 import { createPbr, type Surface } from '@/render3d/textures';
 import type { EngineVoice, NoiseVoice } from '@/sdk/audio';
+import { CLEAN, COIN, EMPTY, ENGINE, FINISH, FLIP, FUEL, STYLE } from './art/sound';
 import { clamp, damp, lerp, Shake, smoothstep } from '@/sdk/math';
 import { QUALITY } from '@/sdk/quality';
 import { formatScore } from '@/sdk/store';
@@ -208,12 +209,12 @@ export async function createScene(ctx: GameContext): Promise<GameInstance> {
     switch (e.type) {
       case 'light':
         world!.lights(e.lit);
-        ctx.audio.tone({ from: 440, duration: 0.18, type: 'square', gain: 0.1 });
+        ctx.audio.light();
         break;
       case 'go':
         world!.lights(-1);
-        ctx.audio.tone({ from: 880, duration: 0.5, type: 'square', gain: 0.13 });
-        ctx.audio.burst(700, 0.18, 0.3);
+        ctx.audio.go();
+        ctx.audio.burst(1900, 0.12, 0.3);
         ctx.haptics.tap();
         cheer = 1;
         break;
@@ -230,7 +231,7 @@ export async function createScene(ctx: GameContext): Promise<GameInstance> {
         if (e.grade === 'rough') tell('Rough landing', 1);
         else if (e.flips) { tell(`${flip} landed`, 1.6); cheer = 1; }
         else if (e.grade === 'clean' && r.airTime > 0) tell('Clean', 0.8);
-        if (e.grade !== 'rough' && (e.flips || e.grade === 'clean')) ctx.audio.tone({ from: 620, to: e.flips ? 1240 : 900, duration: 0.14, gain: 0.12 });
+        if (e.grade !== 'rough' && (e.flips || e.grade === 'clean')) ctx.audio.cue(e.flips ? FLIP : CLEAN);
         if (e.grade === 'clean') ctx.completeTutorialStep('land');
         break;
       }
@@ -247,16 +248,16 @@ export async function createScene(ctx: GameContext): Promise<GameInstance> {
       case 'pickup':
         if (e.item.kind === 'fuel') {
           tell('Fuel', 0.9);
-          [440, 660].forEach((from, i) => ctx.audio.tone({ from, duration: 0.14, delay: i * 0.07, gain: 0.15 }));
+          ctx.audio.cue(FUEL);
           ctx.haptics.tap();
-        } else ctx.audio.tone({ from: 1180, to: 1560, duration: 0.09, gain: 0.07 });
+        } else ctx.audio.cue(COIN);
         for (let i = 0; i < (e.item.kind === 'fuel' ? 22 : 8); i++) glow.system.emit({
           x: e.item.x, y: e.item.y, z, vx: r.vx * 0.5 + (Math.random() - 0.5) * 5, vy: (Math.random() - 0.2) * 4, vz: (Math.random() - 0.5) * 3, life: 0.2 + Math.random() * 0.35, size: 0.09, grow: 0.3, gravity: 3,
           ...(e.item.kind === 'fuel' ? { r: 8, g: 1.4, b: 1.2 } : { r: 8, g: 5, b: 0.8 }),
         });
         break;
-      case 'empty': ctx.audio.tone({ from: 220, to: 70, duration: 0.7, type: 'sawtooth', gain: 0.1 }); break;
-      case 'finish': cheer = 1; if (r.human) ctx.audio.tone({ from: 660, to: 1320, duration: 0.3, gain: 0.15 }); break;
+      case 'empty': ctx.audio.cue(EMPTY); break;
+      case 'finish': cheer = 1; if (r.human) ctx.audio.cue(FINISH); break;
     }
   }
 
@@ -308,7 +309,7 @@ export async function createScene(ctx: GameContext): Promise<GameInstance> {
     }, { gap: Infinity, r: null });
     if (rival.r) voices.rival.set(engine(rival.r.vx).revs, clamp(1 - rival.gap / 30, 0, 1) * 0.8);
     voices.scrape.set(scrape, 380 + fast * 22);
-    voices.wind.set(smoothstep(8, 28, fast) * 0.06, 500 + fast * 26);
+    voices.wind.set(smoothstep(8, 28, fast) * 0.05, 300 + fast * 14);
     cheer = damp(cheer, 0.22, 0.5, dt);
     voices.crowd.set(climb ? 0 : cheer * (track.def.id === 'arena' ? 0.075 : 0.04), 900 + cheer * 500);
     world?.excite(cheer);
@@ -440,9 +441,10 @@ export async function createScene(ctx: GameContext): Promise<GameInstance> {
       rig.jump = true;
       world!.lights(race.time >= 0 ? -1 : 0);
       silence();
+      ctx.audio.style = STYLE;
       voices = {
-        own: ctx.audio.engine(58, 0.075),
-        rival: ctx.audio.engine(71, 0.032), scrape: ctx.audio.noiseLoop(), wind: ctx.audio.noiseLoop(), crowd: ctx.audio.noiseLoop(),
+        own: ctx.audio.engine(ENGINE, 0.2),
+        rival: ctx.audio.engine(ENGINE, 0.08, 1.17), scrape: ctx.audio.noiseLoop(), wind: ctx.audio.noiseLoop(), crowd: ctx.audio.noiseLoop(),
       };
       hud();
       // Compiles every shader behind the loading screen, not on the first jump.

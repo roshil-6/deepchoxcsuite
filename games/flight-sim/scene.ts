@@ -5,6 +5,7 @@ import { createSky } from '@/render3d/sky';
 import { disposeTree } from '@/render3d/stage';
 import { createPbr, type Surface } from '@/render3d/textures';
 import type { EngineVoice, NoiseVoice } from '@/sdk/audio';
+import { AIRBORNE, CENTRE, engineOf, JET, MISS, RING, STOPPED, STYLE } from './art/sound';
 import { clamp, damp, Shake, smoothstep } from '@/sdk/math';
 import { QUALITY } from '@/sdk/quality';
 import { createRng } from '@/sdk/rng';
@@ -329,7 +330,7 @@ export async function createScene(ctx: GameContext): Promise<GameInstance> {
         signs!.hit(f.ring - 1, true);
         const perfect = e.value >= Math.round(500 / level!.mission.rings.length);
         say(perfect ? `Centre, +${e.value}` : `Ring, +${e.value}`, 1.1);
-        [660, 880, ...(perfect ? [1320] : [])].forEach((h, i) => audio.tone({ from: h, duration: 0.22, delay: i * 0.07, gain: 0.16 }));
+        audio.cue(perfect ? CENTRE : RING);
         ctx.haptics.tap();
         const { fwd, up, right } = directions(f.plane.q);
         for (let i = 0; i < 60; i++) {
@@ -342,7 +343,7 @@ export async function createScene(ctx: GameContext): Promise<GameInstance> {
       case 'miss':
         signs!.hit(f.ring - 1, false);
         say('Ring missed', 1.4);
-        audio.tone({ from: 240, to: 150, duration: 0.3, type: 'sawtooth', gain: 0.1 });
+        audio.cue(MISS);
         break;
       case 'touch': {
         const k = clamp(e.value / 5, 0.05, 1);
@@ -357,9 +358,9 @@ export async function createScene(ctx: GameContext): Promise<GameInstance> {
         if (f.flown && ctx.assist('landing')) lever.throttle = 0;
         break;
       }
-      case 'liftoff': audio.tone({ from: 520, to: 780, duration: 0.25, gain: 0.1 }); say('Airborne', 1.6); break;
+      case 'liftoff': audio.cue(AIRBORNE); say('Airborne', 1.6); break;
       case 'fuel': audio.lose(); say('Out of fuel', 3); break;
-      case 'stopped': audio.tone({ from: 784, duration: 0.3, gain: 0.12 }); break;
+      case 'stopped': audio.cue(STOPPED); break;
       case 'crash':
       case 'splash':
         audio.hit(1);
@@ -398,9 +399,10 @@ export async function createScene(ctx: GameContext): Promise<GameInstance> {
     const power = wrecked ? 0 : (0.2 + p.engine * 0.8) * inside;
     if (spec.jet) {
       // A jet is mostly roar: low noise that grows with thrust, under a thin turbine whine.
-      voices?.engine.set(0.3 + p.engine * 0.7, power * 0.6);
-      voices?.roar.set(power * 0.32, 130 + p.engine * 300);
-      voices?.whine.set(power * 0.045, 1900 + p.engine * 2100);
+      const tuned = JET[spec.id] ?? { roar: 1, whine: 1 };
+      voices?.engine.set(p.engine, power);
+      voices?.roar.set(power * 0.32, (130 + p.engine * 300) * tuned.roar);
+      voices?.whine.set(power * 0.045, (1900 + p.engine * 2100) * tuned.whine);
     } else voices?.engine.set(0.12 + p.engine * 0.5 + clamp(air.airspeed / 80, 0, 1) * 0.16, power);
     voices?.wind.set(smoothstep(15, 75, air.airspeed) * 0.08 + p.flaps * 0.02 * smoothstep(20, 40, air.airspeed), 380 + air.airspeed * 14);
     voices?.wheels.set(f.grounded ? smoothstep(1, 35, p.vel.length()) * 0.1 : 0, 180 + p.vel.length() * 5);
@@ -529,7 +531,8 @@ export async function createScene(ctx: GameContext): Promise<GameInstance> {
       smoke.system.clear();
       sparks.system.clear();
       silence();
-      voices = { engine: ctx.audio.engine(spec.jet ? 120 : 31, spec.jet ? 0.014 : 0.085), roar: ctx.audio.noiseLoop(), whine: ctx.audio.noiseLoop(), wind: ctx.audio.noiseLoop(), wheels: ctx.audio.noiseLoop(), rain: ctx.audio.noiseLoop() };
+      ctx.audio.style = STYLE;
+      voices = { engine: ctx.audio.engine(engineOf(spec.id), spec.jet ? 0.07 : 0.14), roar: ctx.audio.noiseLoop(), whine: ctx.audio.noiseLoop(6), wind: ctx.audio.noiseLoop(), wheels: ctx.audio.noiseLoop(), rain: ctx.audio.noiseLoop() };
       hud();
       if (fresh) { level!.land.update(flight!.plane.pos, true); instance.render(0, 0); }
     },

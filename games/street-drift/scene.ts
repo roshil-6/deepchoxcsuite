@@ -8,6 +8,7 @@ import { createSky } from '@/render3d/sky';
 import { disposeTree } from '@/render3d/stage';
 import { createPbr, type Surface } from '@/render3d/textures';
 import type { EngineVoice, NoiseVoice } from '@/sdk/audio';
+import { BANKED, CLIP, combo, END, ENGINE, LOST, STYLE } from './art/sound';
 import { clamp, damp, lerp, Shake, smoothstep } from '@/sdk/math';
 import { loadPhysics } from '@/sdk/physics';
 import { QUALITY } from '@/sdk/quality';
@@ -235,8 +236,8 @@ glows.forEach((g) => { g.material.uniforms.power!.value = theme.underglow; g.vis
     const c = round!.cars[e.car]!;
     const near = Math.hypot(round!.cars[0]!.x - e.x, round!.cars[0]!.z - e.z);
     switch (e.type) {
-      case 'light': ctx.audio.tone({ from: 440, duration: 0.18, type: 'square', gain: 0.1 }); break;
-      case 'go': ctx.audio.tone({ from: 880, duration: 0.5, type: 'square', gain: 0.13 }); ctx.haptics.tap(); cheer = 1; break;
+      case 'light': ctx.audio.light(); break;
+      case 'go': ctx.audio.go(); ctx.haptics.tap(); cheer = 1; break;
       case 'hit': {
         const k = clamp((e.points - 1) / 12, 0.05, 1);
         if (near < 70) ctx.audio.hit(k * (1 - near / 80));
@@ -260,28 +261,28 @@ glows.forEach((g) => { g.material.uniforms.power!.value = theme.underglow; g.vis
         if (near < 50) cheer = 1;
         if (!c.human) break;
         notice(`Clip +${points(e.points)}`, 1.2);
-        ctx.audio.tone({ from: 880, to: 1320, duration: 0.18, gain: 0.16 });
+        ctx.audio.cue(CLIP);
         ctx.haptics.tap();
         break;
       case 'level':
         if (!c.human) break;
         notice(`Combo ×${e.points}`, 0.9);
-        ctx.audio.tone({ from: 330 * 1.19 ** e.points, duration: 0.14, gain: 0.13 });
+        ctx.audio.cue(combo(e.points));
         break;
       case 'banked':
         if (!c.human) break;
         if (e.points >= 50) {
           notice(`+${points(e.points)}`, 1.5);
-          [523, 784].forEach((f, i) => ctx.audio.tone({ from: f, duration: 0.16, delay: i * 0.08, gain: 0.14 }));
+          ctx.audio.cue(BANKED);
         }
         if (setup.tutorial && e.points > 0) ctx.completeTutorialStep('bank');
         break;
       case 'lost':
         if (!c.human || e.points < 50) break;
         notice('Combo lost', 1.5);
-        ctx.audio.tone({ from: 300, to: 110, duration: 0.4, type: 'sawtooth', gain: 0.1 });
+        ctx.audio.cue(LOST);
         break;
-      case 'end': cheer = 1; ctx.audio.tone({ from: 660, duration: 0.6, type: 'square', gain: 0.12 }); break;
+      case 'end': cheer = 1; ctx.audio.cue(END); break;
       case 'reset': if (c.human) { rig.jump = true; ctx.audio.ui(); } break;
       case 'switch': break;
     }
@@ -336,7 +337,8 @@ glows.forEach((g) => { g.material.uniforms.power!.value = theme.underglow; g.vis
       if (d < gap) { gap = d; rival = c; }
     }
     if (rival) voices.rival.set(engineState(rival.forward).revs, clamp(1 - gap / 45, 0, 1) * 0.8);
-    voices.wind.set(smoothstep(12, 62, fast) * 0.085, 500 + fast * 16);
+    // Wet tarmac hisses under the tyres where the race track has wind.
+    voices.wind.set(smoothstep(6, 50, fast) * 0.04, 2600 + fast * 30);
     cheer = damp(cheer, 0.22, 0.35, dt);
     world?.excite(cheer);
   }
@@ -499,9 +501,10 @@ const rumble = Math.abs(c.offset) > track.def.halfWidth ? 0.007 : 0.002;
       sparks.system.clear();
       rig.jump = true;
       silence();
+      ctx.audio.style = STYLE;
       voices = {
-        own: ctx.audio.engine(41, 0.085),
-        rival: ctx.audio.engine(50, 0.04), skid: ctx.audio.noiseLoop(), wind: ctx.audio.noiseLoop(),
+        own: ctx.audio.engine(ENGINE, 0.1),
+        rival: ctx.audio.engine(ENGINE, 0.045, 0.87), skid: ctx.audio.noiseLoop(7), wind: ctx.audio.noiseLoop(),
       };
       hud();
       // Compiles every shader behind the loading screen, not in the first corner.

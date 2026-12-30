@@ -19,7 +19,7 @@
 | --- | --- |
 | `games/<name>/` | One game: `manifest.json` (its card), `index.ts` (start), `logic.ts` (rules), `scene.ts` (what you see), `ai.ts` (opponents or autopilot) |
 | `games/<name>/play/` | Vehicles, tracks, missions, driving help |
-| `games/<name>/art/` | Models, scenery, colours and weather |
+| `games/<name>/art/` | Models, scenery, colours, weather, and the game's own sounds (`sound.ts`) |
 | `games/<name>/tests/` | Longer tests |
 | `src/portal/` | Pages, search, addresses, offline play |
 | `src/host/` | The frame around a running game: pause, score, controls |

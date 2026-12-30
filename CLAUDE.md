@@ -18,6 +18,7 @@ Brand
 
 - The site is called Northrosc. Honeypot Gaming makes it and holds all credits and rights; never credit Northrosc as the maker. Names, links and the mark live in `src/brand.ts`; the lockup is `src/ui/Brand.tsx`. Lilac `--brand` #D7B8FA is for main buttons and chosen items; game accents stay per game.
 - Phones and tablets play sideways only (`src/host/sideways.ts`): upright, the match waits behind a turn-your-phone screen. Check HUD and controls with `clearControls` in `tests/browser/helpers.ts`.
+- Every game has its own engine, countdown, tunes, cues and knocks in `art/sound.ts`; never reuse another game's. `tests/unit/sound.test.ts` fails if two sound alike.
 - Internal keys still say `slipway` (save key, offline cache). Never rename them: players would lose their scores.
 - `SITE_URL=https://… npm run build` adds the full addresses that link previews, canonical links and sitemap.xml need.
 

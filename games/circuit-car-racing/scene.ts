@@ -8,6 +8,7 @@ import { createSky } from '@/render3d/sky';
 import { disposeTree } from '@/render3d/stage';
 import { createPbr, type Surface } from '@/render3d/textures';
 import type { EngineVoice, NoiseVoice } from '@/sdk/audio';
+import { ENGINE, LAP, STYLE } from './art/sound';
 import { clamp, damp, lerp, Shake, smoothstep } from '@/sdk/math';
 import { loadPhysics } from '@/sdk/physics';
 import { QUALITY } from '@/sdk/quality';
@@ -98,7 +99,7 @@ export async function createScene(ctx: GameContext): Promise<GameInstance> {
   let done = false;
   let cheer = 0.25;
   let notices: Notice[] = [];
-  let voices: { own: EngineVoice; rival: EngineVoice; skid: NoiseVoice; wind: NoiseVoice; rain: NoiseVoice } | null = null;
+  let voices: { own: EngineVoice; rival: EngineVoice; skid: NoiseVoice; crowd: NoiseVoice; wind: NoiseVoice; rain: NoiseVoice } | null = null;
   let map = { path: '', at: (_x: number, _z: number) => ({ x: 0, y: 0 }) };
 
   function clearLevel(): void {
@@ -185,6 +186,7 @@ export async function createScene(ctx: GameContext): Promise<GameInstance> {
     voices?.rival.stop();
     voices?.wind.stop();
     voices?.rain.stop();
+    voices?.crowd.stop();
     voices = null;
   }
 
@@ -225,11 +227,11 @@ export async function createScene(ctx: GameContext): Promise<GameInstance> {
     switch (e.type) {
       case 'light':
         world!.lights(e.power);
-        ctx.audio.tone({ from: 440, duration: 0.18, type: 'square', gain: 0.1 });
+        ctx.audio.light();
         break;
       case 'go':
         world!.lights(-1);
-        ctx.audio.tone({ from: 880, duration: 0.5, type: 'square', gain: 0.13 });
+        ctx.audio.go();
         ctx.haptics.tap();
         cheer = 1;
         break;
@@ -254,7 +256,7 @@ export async function createScene(ctx: GameContext): Promise<GameInstance> {
       }
       case 'lap':
         if (!c.human) break;
-        ctx.audio.tone({ from: 660, to: 990, duration: 0.16, gain: 0.14 });
+        ctx.audio.cue(LAP);
         cheer = 0.8;
         if (e.power === RACE_LAPS - 1) notice('Final lap', 2.5);
         break;
@@ -313,6 +315,9 @@ export async function createScene(ctx: GameContext): Promise<GameInstance> {
     voices.wind.set(smoothstep(12, 62, fast) * 0.085, 500 + fast * 16);
     voices.rain.set(theme.rain ? 0.035 : 0, 3400);
     cheer = damp(cheer, 0.22, 0.35, dt);
+    const lapped = ((me.s % track.length) + track.length) % track.length;
+    // The stands are at the start line, so the roar swells on every pass.
+    voices.crowd.set(cheer * 0.05 * smoothstep(260, 40, Math.min(lapped, track.length - lapped)), 750 + cheer * 500);
     world?.excite(cheer);
   }
 
@@ -474,9 +479,10 @@ export async function createScene(ctx: GameContext): Promise<GameInstance> {
       rig.jump = true;
       world!.lights(next.tutorial ? -1 : 0);
       silence();
+      ctx.audio.style = STYLE;
       voices = {
-        own: ctx.audio.engine(41, 0.085),
-        rival: ctx.audio.engine(50, 0.04), skid: ctx.audio.noiseLoop(), wind: ctx.audio.noiseLoop(), rain: ctx.audio.noiseLoop(),
+        own: ctx.audio.engine(ENGINE, 0.16),
+        rival: ctx.audio.engine(ENGINE, 0.07, 1.13), skid: ctx.audio.noiseLoop(1.8), crowd: ctx.audio.noiseLoop(), wind: ctx.audio.noiseLoop(), rain: ctx.audio.noiseLoop(),
       };
       hud();
       // Compiles every shader behind the loading screen, not on the first lap.
