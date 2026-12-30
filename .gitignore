@@ -1,43 +1,15 @@
-# Dependencies
+# Installed or built, never stored
 node_modules/
+dist/
+dist-*/
+test-results/
+playwright-report/
+.vercel/
+*.log
 
-# Next.js
-.next/
-out/
-
-# Build / cache
-*.tsbuildinfo
-.turbo/
-
-# Env & secrets
+# Private: keys and settings stay on this computer
 .env
 .env.*
 !.env.example
-
-# Python
-__pycache__/
-*.py[cod]
-*.pyo
-
-# Debug / OS
-.DS_Store
-Thumbs.db
-*.log
-npm-debug.log*
-
-# IDE
-.idea/
-.vscode/
-*.swp
-*.swo
-
-# Local agent tooling (Claude Code worktrees contain nested .git — do not commit)
-.claude/
-
-# Vercel
-.vercel
-
-# Media storage
-storage/
-*.bundle
-bin/
+*.pem
+*.key

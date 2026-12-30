@@ -1,0 +1,61 @@
+{
+  "slug": "flight-sim",
+  "title": "Flight Sim",
+  "tagline": "Fly a light plane or a giant airliner. Thread the rings, then make one good landing.",
+  "category": "simulation",
+  "tags": ["air"],
+  "status": "ready",
+  "bots": false,
+  "scoring": "points",
+  "accent": "#22D3EE",
+  "addedAt": "2026-12-29",
+  "rank": 2,
+  "rules": [
+    "Land on the marked runway and come to a stop to win. Any ring you missed is lost, but the flight goes on.",
+    "Rings are worth 500 points in all. Flying through the middle is worth more than clipping the edge.",
+    "The landing is worth up to 500: a gentle touch, on the centre line, near the white blocks, straight, with no bounce.",
+    "Fly too slowly or pull too hard and the wing stalls. Lower the nose and add power to recover.",
+    "Hitting the ground, water, trees or buildings ends the flight, and so does stopping away from the runway.",
+    "Airliners fold their wheels away and lower them again by themselves. They turn wide and slow down late, so plan ahead.",
+    "You carry ten minutes of fuel. After that the engine stops and you have to glide."
+  ],
+  "levels": [
+    { "id": "islands", "name": "Island Hop, morning", "vehicles": ["light"] },
+    { "id": "alps", "name": "Alpine Pass, sunset", "vehicles": ["light"] },
+    { "id": "storm", "name": "Storm Approach, night", "vehicles": ["light"] },
+    { "id": "harbour", "name": "Harbour City, midday", "vehicles": ["a380", "b777", "b747"] },
+    { "id": "harbournight", "name": "City Lights, night arrival", "vehicles": ["a380", "b777", "b747"] },
+    { "id": "gulf", "name": "Desert Gulf, golden evening", "vehicles": ["a380", "b777", "b747"] },
+    { "id": "canyon", "name": "Mesa Crossing, morning", "vehicles": ["a380", "b777", "b747"] },
+    { "id": "fjord", "name": "Northern Fjords, winter day", "vehicles": ["a380", "b777", "b747"] },
+    { "id": "aurora", "name": "Snowfall Approach, dusk", "vehicles": ["a380", "b777", "b747"] }
+  ],
+  "vehicles": { "legend": "Plane", "list": [
+    { "id": "light", "name": "Light plane", "line": "Small and quick to turn. The best one to learn in.", "words": { "lift": "110" } },
+    { "id": "a380", "name": "Airbus A380", "line": "The largest airliner: two full decks, four engines, slow and steady.", "words": { "lift": "280" } },
+    { "id": "b777", "name": "Boeing 777", "line": "Two huge engines. The strongest climb, and the fastest landing.", "words": { "lift": "300" } },
+    { "id": "b747", "name": "Boeing 747", "line": "The jumbo with the hump: four engines and swept wings.", "words": { "lift": "285" } }
+  ] },
+  "difficulty": { "legend": "Weather", "names": ["Calm", "Breezy", "Rough"] },
+  "assists": [
+    { "id": "steady", "name": "Steady flying", "line": "Let go of the stick and the plane levels itself", "on": true },
+    { "id": "path", "name": "Flight path", "line": "Arrows in the air lead to the next ring", "on": true },
+    { "id": "landing", "name": "Landing help", "line": "Flies the final approach with you. Landing points count half", "on": true },
+    { "id": "climb", "name": "Push up to climb", "line": "Swaps the stick, so up lifts the nose", "on": false }
+  ],
+  "controls": {
+    "stick": "xy",
+    "buttons": [
+      { "id": "accel", "label": "Power" },
+      { "id": "brake", "label": "Slow" },
+      { "id": "a", "label": "Flaps" },
+      { "id": "c", "label": "View" }
+    ]
+  },
+  "tutorial": [
+    { "id": "power", "touch": "Hold Power to speed down the runway", "keys": "Hold W for full power" },
+    { "id": "lift", "touch": "At {lift} km/h, pull the left circle down to lift off", "keys": "At {lift} km/h, hold ↓ to lift the nose",
+      "alt": { "assist": "climb", "touch": "At {lift} km/h, push the left circle up to lift off", "keys": "At {lift} km/h, hold ↑ to lift the nose" } },
+    { "id": "bank", "touch": "Move the circle left or right to turn", "keys": "Turn with A and D, or ← and →" }
+  ]
+}
