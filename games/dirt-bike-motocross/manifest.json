@@ -1,0 +1,50 @@
+{
+  "slug": "dirt-bike-motocross",
+  "title": "Dirt Bike Motocross",
+  "tagline": "Pitch it in the air, land it on the slope, and pin it.",
+  "category": "racing",
+  "tags": ["bikes", "off-road"],
+  "status": "ready",
+  "bots": true,
+  "scoring": "time",
+  "accent": "#FBBF24",
+  "addedAt": "2026-12-29",
+  "rank": 3,
+  "rules": [
+    "Summit Trail is you alone against the hill: 15 stages, each longer, steeper and rougher. Reach the arch to unlock the next one.",
+    "On the trail, Go burns fuel. Ride into the red cans to fill up. If the tank runs dry and you roll to a stop, the stage is lost.",
+    "Trail points come from the stage, coins, clean landings, flips and fuel left. Each crash costs points.",
+    "In a race, be first from the gate to the finish arch. Beat the five bots to win. Matching times are a draw.",
+    "Lean to pitch the bike in the air. Land with both wheels matching the slope and you keep your speed.",
+    "Too fast is as bad as too slow: overshoot the down slope and a hard, flat landing costs speed.",
+    "Clean landings and backflips fill the boost tank. Rough landings earn nothing.",
+    "Land upside down, hit your head or fall in deep water and you crash. You start again before the jump.",
+    "In a race, everyone keeps to their own lane, so nobody can knock you off.",
+    "Once the first bike finishes, everyone else has 45 seconds to reach the arch."
+  ],
+  "levels": [
+    { "id": "mesa", "name": "Red Mesa, midday" },
+    { "id": "pinewater", "name": "Pinewater, morning mist" },
+    { "id": "arena", "name": "Floodlight Arena, night" },
+    { "id": "trail", "name": "Summit Trail, solo climb", "stages": 15, "scoring": "points" }
+  ],
+  "assists": [
+    { "id": "balance", "name": "Balance help", "line": "Let go of the stick and the bike levels itself to land", "on": true },
+    { "id": "aim", "name": "Landing marker", "line": "Shows where you will come down: green clean, amber hard, red crash", "on": true }
+  ],
+  "controls": {
+    "stick": "x",
+    "buttons": [
+      { "id": "accel", "label": "Go" },
+      { "id": "brake", "label": "Brake" },
+      { "id": "a", "label": "Boost" },
+      { "id": "c", "label": "View" }
+    ]
+  },
+  "tutorial": [
+    { "id": "go", "touch": "Hold Go to ride off", "keys": "Hold W or ↑ to ride off" },
+    { "id": "lean", "touch": "In the air, push the circle left to lift the nose, right to drop it", "keys": "In the air, lift the nose with A or ←, drop it with D or →" },
+    { "id": "land", "touch": "Match the slope to land clean and earn boost", "keys": "Match the slope to land clean and earn boost" },
+    { "id": "boost", "touch": "Hold Go and Boost on the flat", "keys": "Hold W and Space on the flat to boost" }
+  ]
+}
