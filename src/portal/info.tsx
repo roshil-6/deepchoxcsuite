@@ -37,6 +37,7 @@ export function Help() {
     <Page title="Help" lead="Quick answers for getting a game running well.">
       <div class="facts">
         <section class="panel"><h2>Controls</h2><p>Play with a keyboard, a gamepad or your thumbs. Each game page lists its keys, and the first run teaches them as you go. Press Escape to pause.</p>
+          <p>On a phone or tablet the games play sideways only. If the screen does not turn, switch off rotation lock.</p>
           <p>Driving and flying aids can be switched on or off on the game page or in the pause menu.</p></section>
         <section class="panel"><h2>It runs slowly</h2><p>In your profile, set graphics quality to Low, or leave it on Automatic so the game adjusts itself. Closing other tabs and plugging in a laptop also help.</p><a class="btn" href="/profile">Open graphics settings</a></section>
         <section class="panel"><h2>A game will not start</h2><p>The games need WebGL 2, which current versions of Chrome, Edge, Firefox and Safari have. If you see an error, update the browser and check that hardware acceleration is switched on in its settings.</p></section>

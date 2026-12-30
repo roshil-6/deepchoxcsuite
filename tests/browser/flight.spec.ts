@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, skipTutorial, state, test } from './helpers';
+import { clearControls, expect, sideways, skipTutorial, state, test } from './helpers';
 
 /** Flight Sim itself, in the real build. */
 const GAME = 'http://localhost:4174/game/flight-sim';
@@ -13,16 +13,6 @@ const speed = async (page: Page) => parseInt(await page.locator('.dial b, .speed
 const row = async (page: Page, name: string) => (await page.locator('.score small').filter({ hasText: name }).first().innerText()).replace(name, '').trim();
 const only = (name: string) => test.skip(test.info().project.name !== name);
 const learned = (page: Page, more = {}) => page.addInitScript((extra) => localStorage.setItem('slipway.save', JSON.stringify({ tutorials: ['flight-sim'], ...extra })), more);
-async function apart(page: Page): Promise<void> {
-  for (const el of await page.locator('.score, .corner').all()) {
-    const a = (await el.boundingBox())!;
-    for (const c of await page.locator('.control, .pause').all()) {
-      const b = (await c.boundingBox())!;
-      expect(a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height, 'HUD covered by a control').toBe(false);
-    }
-  }
-}
-
 test('keyboard: tutorial by flying, then lever, views, flaps, pause, quit', async ({ page }) => {
   only('desktop');
   test.setTimeout(100_000);
@@ -117,20 +107,16 @@ test('diving into the sea loses, with no score', async ({ page }) => {
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('slipway.save')!).scores?.['flight-sim'] ?? [])).toEqual([]);
 });
 
-test('phone: take off with two thumbs, controls clear of the HUD both ways round', async ({ page }) => {
+test('phone: take off with two thumbs, controls clear of the HUD on every phone shape', async ({ page }) => {
   only('phone');
   test.setTimeout(100_000);
+  await sideways(page);
   await page.goto(GAME);
   await play(page);
   await skipTutorial(page);
   await expect(page.locator('.control')).toHaveCount(5);
-  await apart(page);
-  await page.setViewportSize({ width: 844, height: 390 });
-  await page.waitForTimeout(400);
-  await apart(page);
+  await clearControls(page);
   await page.screenshot({ path: 'test-results/shots/flight-phone-landscape.png' });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForTimeout(400);
   const cdp = await page.context().newCDPSession(page);
   const at = async (id: string) => { const b = (await page.locator(`[data-control="${id}"]`).boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const go = { id: 1, ...(await at('accel')) };
@@ -190,12 +176,10 @@ test('phone: an airliner flies with every control clear of the HUD', async ({ pa
   only('phone');
   test.setTimeout(100_000);
   await learned(page);
+  await sideways(page);
   await page.goto(`${GAME}?skip=0`);
   await play(page, 'Desert Gulf', 'Airbus A380');
   await expect(page.locator('.control')).toHaveCount(5);
-  await apart(page);
-  await page.setViewportSize({ width: 844, height: 390 });
-  await page.waitForTimeout(400);
-  await apart(page);
+  await clearControls(page);
   await page.screenshot({ path: 'test-results/shots/flight-jet-phone.png' });
 });

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, skipTutorial, state, test } from './helpers';
+import { clearControls, expect, sideways, skipTutorial, state, test } from './helpers';
 
 /** Circuit Car Racing itself, in the real build. */
 const GAME = 'http://localhost:4174/game/circuit-car-racing';
@@ -83,28 +83,16 @@ test('a full lap ends in a result, and rematch is instant', async ({ page }) => 
   await expect(page.locator('.score')).toContainText('0:00.000');
 });
 
-test('phone: two thumbs drive the car, controls clear of the HUD both ways round', async ({ page }) => {
+test('phone: two thumbs drive the car, controls clear of the HUD on every phone shape', async ({ page }) => {
   only('phone');
   test.setTimeout(80_000);
+  await sideways(page);
   await page.goto(GAME);
   await play(page);
   await skipTutorial(page);
   await expect(page.locator('.control')).toHaveCount(5);
-  const apart = async () => {
-    for (const el of await page.locator('.score, .corner').all()) {
-      const a = (await el.boundingBox())!;
-      for (const c of await page.locator('.control, .pause').all()) {
-        const b = (await c.boundingBox())!;
-        expect(a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height, 'HUD covered by a control').toBe(false);
-      }
-    }
-  };
-  await apart();
-  await page.setViewportSize({ width: 844, height: 390 });
-  await page.waitForTimeout(500);
-  await apart();
+  await clearControls(page);
   await page.screenshot({ path: 'test-results/shots/race-phone-landscape.png' });
-  await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.banner')).toHaveText('Go', { timeout: 9000 });
   const cdp = await page.context().newCDPSession(page);
   const at = async (id: string) => { const b = (await page.locator(`[data-control="${id}"]`).boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };

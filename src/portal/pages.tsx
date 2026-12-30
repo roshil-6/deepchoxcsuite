@@ -212,7 +212,7 @@ export function GamePage({ slug }: { slug: string }) {
               ]}
               {m.controls.buttons.map((b) => [<dt key={b.id}>{b.label}</dt>, <dd key={`${b.id}k`}>{KEY_NAMES[b.id]?.slice(0, lever && (b.id === 'accel' || b.id === 'brake') ? 1 : 2).map((k) => <><kbd key={k}>{k}</kbd> </>)}</dd>])}
             </dl>
-            <p class="lead" style={{ fontSize: '1rem' }}>Gamepads and touch work too.</p>
+            <p class="lead" style={{ fontSize: '1rem' }}>Gamepads and touch work too. On a phone, hold it sideways to play.</p>
           </section>
         </div>
       </div>

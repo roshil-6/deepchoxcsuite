@@ -6,6 +6,7 @@ import { assistOn, fillWords, formatScore } from '@/sdk/store';
 import type { HudState, MatchSetup } from '@/sdk/types';
 import { Helmet, Icon } from '@/ui/icons';
 import { MatchController } from './controller';
+import { canTurn, goSideways, isUpright, letGo, useUpright } from './sideways';
 import './host.css';
 
 const px = (r: { x: number; y: number; w: number; h: number }) => ({ left: r.x, top: r.y, width: r.w, height: r.h });
@@ -52,6 +53,7 @@ export function GameHost({ game, setup, onExit }: { game: Game; setup: MatchSetu
   const [attempt, retry] = useReducer((n: number) => n + 1, 0);
   const [touch, setTouch] = useState(() => matchMedia('(pointer: coarse)').matches);
   const [debug, setDebug] = useState(() => __TOOLS__ && new URLSearchParams(location.search).has('debug'));
+  const upright = useUpright();
   const { manifest: m } = game;
 
   useEffect(() => {
@@ -62,6 +64,8 @@ export function GameHost({ game, setup, onExit }: { game: Game; setup: MatchSetu
       onChange: () => { if (live) redraw(0); },
     });
     setHost(c);
+    c.hold(isUpright());
+    void goSideways(root.current!);
     void c.init();
     const key = (e: KeyboardEvent) => {
       if (e.repeat) return;
@@ -79,14 +83,18 @@ export function GameHost({ game, setup, onExit }: { game: Game; setup: MatchSetu
       removeEventListener('keydown', key);
       document.body.style.overflow = overflow;
       c.destroy();
+      letGo();
     };
   }, [attempt]);
+  useEffect(() => host?.hold(upright), [host, upright]);
 
   const state = host?.session.state ?? 'loading';
   const layout = host?.layout;
   const save = store.get();
   const step = m.tutorial[host?.tutorialStep ?? 0];
   const hud = host?.hud;
+  // Results and errors can be read either way up. Everything else waits for the phone to be turned.
+  const turn = upright && state !== 'result' && state !== 'error';
 
   return (
     <div class="host" ref={root} data-state={state} style={{ '--accent': m.accent }}
@@ -117,8 +125,8 @@ export function GameHost({ game, setup, onExit }: { game: Game; setup: MatchSetu
         </div>
       )}
 
-      {touch && host?.session.running && host.regions.map((r) => (
-        <div key={r.id} class="control" data-control={r.id} style={px(r)}>
+      {touch && !turn && host?.session.running && host.regions.map((r) => (
+        <div key={r.id} class={`control${r.small ? ' small' : ''}`} data-control={r.id} style={px(r)}>
           {r.kind === 'stick' ? <i /> : r.label}
         </div>
       ))}
@@ -127,7 +135,7 @@ export function GameHost({ game, setup, onExit }: { game: Game; setup: MatchSetu
         <button class="btn icon-only pause" aria-label="Pause" onClick={() => host.pause()}><Icon name="pause" /></button>
       )}
 
-      {state === 'tutorial' && step && (
+      {state === 'tutorial' && !turn && step && (
         <div class="coach" role="status">
           <p>{fillWords(m, setup.vehicle, ((w) => (touch ? w.touch : w.keys))(step.alt && assistOn(save, m, step.alt.assist) ? step.alt : step))}</p>
           <div class="dots" aria-hidden="true">{m.tutorial.map((s, i) => <i key={s.id} class={i < host!.tutorialStep ? 'done' : ''} />)}</div>
@@ -135,12 +143,24 @@ export function GameHost({ game, setup, onExit }: { game: Game; setup: MatchSetu
         </div>
       )}
 
-      {state === 'loading' && (
+      {turn && (
+        <div class="turn" role="status">
+          <svg viewBox="0 0 120 120" width="132" height="132" aria-hidden="true">
+            <path d="M20 44a46 46 0 0 1 80 0M100 44l3-15M100 44l-15-3" /><g><rect x="40" y="46" width="40" height="66" rx="8" /><path d="M56 104h8" /></g>
+          </svg>
+          <h2>Turn your phone sideways</h2>
+          <p>{m.title} plays in landscape. If the screen does not turn, switch off rotation lock.</p>
+          {canTurn() && <button class="btn go" onClick={() => goSideways(root.current!)}>Turn it for me</button>}
+          <button class="btn" onClick={onExit}>Back to portal</button>
+        </div>
+      )}
+
+      {state === 'loading' && !turn && (
         <div class="loading" role="status">{game.icon && <img src={game.icon} alt="" width="112" height="112" />}<h2>{m.title}</h2><div class="lights" aria-hidden="true"><i /><i /><i /><i /><i /></div><p>Getting to the grid</p>
           <button class="btn" onClick={onExit}>Cancel</button><div class="by"><Lockup size={30} /></div></div>
       )}
 
-      {state === 'paused' && (
+      {state === 'paused' && !turn && (
         <Modal onCancel={() => host!.resume()}>
           <h2>Paused</h2>
           <button class="btn go" onClick={() => host!.resume()}>Resume</button>

@@ -1,7 +1,7 @@
 import { AudioEngine } from '@/sdk/audio';
 import { Haptics } from '@/sdk/haptics';
 import { InputHub } from '@/sdk/input';
-import { computeLayout, controlRegions, type ControlRegion, type Layout } from '@/sdk/layout';
+import { clearOf, computeLayout, controlRegions, type ControlRegion, type Layout } from '@/sdk/layout';
 import { FixedLoop } from '@/sdk/loop';
 import { guessTier, QualityGovernor, type QualityTier } from '@/sdk/quality';
 import { createRng } from '@/sdk/rng';
@@ -51,6 +51,8 @@ export class MatchController {
   private alpha = 0;
   private dirty = false;
   private dead = false;
+  /** The phone is upright: the game waits, whatever screen it is on. */
+  private held = false;
   private frames = 0;
   private window = 0;
 
@@ -62,7 +64,7 @@ export class MatchController {
     this.layout = this.measure();
     const buttons = o.manifest.controls.buttons.map((b) => b.id);
     this.loop = new FixedLoop((dt) => {
-      if (!this.session.running) return;
+      if (!this.active) return;
       this.input.poll(buttons);
       this.instance!.update(dt);
     });
@@ -111,6 +113,7 @@ export class MatchController {
       this.session.send(this.setup.tutorial && o.manifest.tutorial.length ? 'loadedWithTutorial' : 'loaded');
       this.last = performance.now();
       this.raf = requestAnimationFrame(this.frame);
+      if (this.held) this.audio.suspend();
       o.onChange();
     } catch (error) {
       console.error(`Could not start ${o.manifest.slug}`, error);
@@ -125,15 +128,16 @@ export class MatchController {
     const dt = Math.max(0, now - this.last) / 1000;
     this.last = now;
     try {
-      if (this.session.running) this.alpha = this.loop.advance(Math.min(dt, 0.25));
-      this.instance!.render(this.alpha, this.session.running ? dt : 0);
+      if (this.active) this.alpha = this.loop.advance(Math.min(dt, 0.25));
+      this.instance!.render(this.alpha, this.active ? dt : 0);
     } catch (error) {
       console.error('The game stopped', error);
       this.session.send('fail');
       this.o.onChange();
       return;
     }
-    if (this.session.running && this.o.store.get().settings.quality === 'auto') {
+    if (this.active) this.showTouches();
+    if (this.active && this.o.store.get().settings.quality === 'auto') {
       const tier = this.governor.sample(dt);
       if (tier) { this.instance!.setQuality?.(tier); this.stats.tier = tier; this.relayout(); }
     }
@@ -147,6 +151,27 @@ export class MatchController {
     if (this.dirty) { this.dirty = false; this.o.onChange(); }
     this.raf = requestAnimationFrame(this.frame);
   };
+
+  private get active(): boolean { return this.session.running && !this.held; }
+
+  /** Turning a phone upright pauses the match. One that had not begun starts when the phone is turned back. */
+  hold(on: boolean): void {
+    if (on === this.held) return;
+    this.held = on;
+    if (on) { this.pause(); return; }
+    if (this.session.running) this.audio.resume();
+  }
+  /** Buttons light up and the circle follows the thumb, straight on the elements so no redraw is needed. */
+  private showTouches(): void {
+    for (const el of this.o.root.querySelectorAll<HTMLElement>('[data-control]')) {
+      const id = el.dataset.control!;
+      el.classList.toggle('held', this.input.touch.held(id));
+      const knob = el.querySelector<HTMLElement>('i');
+      if (!knob) continue;
+      const { x, y } = this.input.touch.stick(id);
+      knob.style.translate = `${Math.round(x * 78)}% ${Math.round(-y * 78)}%`;
+    }
+  }
 
   pause(): void {
     if (!this.session.send('pause')) return;
@@ -204,6 +229,7 @@ export class MatchController {
     this.input.setEnabled(true);
     this.audio.resume();
     this.instance!.start(setup);
+    if (this.held) this.audio.suspend();
     this.o.onChange();
   }
 
@@ -239,7 +265,10 @@ export class MatchController {
   }
   private relayout(): void {
     this.layout = this.measure();
-    this.regions = controlRegions(this.layout.stage, this.o.manifest.controls);
+    // The host's padding is the notch and home bar, which thumbs and eyes should not have to reach under.
+    const p = getComputedStyle(this.o.root);
+    const edge = { left: parseFloat(p.paddingLeft) || 0, right: parseFloat(p.paddingRight) || 0, bottom: parseFloat(p.paddingBottom) || 0 };
+    this.regions = controlRegions(clearOf(this.layout, edge), this.o.manifest.controls);
     this.input.touch.setRegions(this.regions);
     this.instance?.resize(this.layout);
     this.o.onChange();

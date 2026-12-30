@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BOT_PROFILES, DelayedView } from '@/sdk/bot';
 import { InputHub, TouchRouter } from '@/sdk/input';
-import { computeLayout, controlRegions, type Rect } from '@/sdk/layout';
+import { clearOf, computeLayout, controlRegions, type Rect } from '@/sdk/layout';
 import { FixedLoop } from '@/sdk/loop';
 import { damp, deadzone, Shake } from '@/sdk/math';
 import { createNoise2, fbm } from '@/sdk/noise';
@@ -272,13 +272,20 @@ describe('effects and helpers', () => {
   });
 });
 
-describe('four buttons on a phone on its side', () => {
-  it('share one row, inside the screen and clear of the stick', () => {
-    const scheme = { stick: 'x' as const, buttons: ['accel', 'brake', 'c', 'b'].map((id) => ({ id, label: id })) };
-    const r = controlRegions(computeLayout(844, 390).stage, scheme);
-    const stick = r.find((c) => c.kind === 'stick')!;
-    const buttons = r.filter((c) => c.kind === 'button');
-    expect(new Set(buttons.map((b) => b.y)).size).toBe(1);
-    for (const b of buttons) expect(b.x).toBeGreaterThan(stick.x + stick.w);
+describe('buttons on a phone on its side', () => {
+  const scheme = { stick: 'x' as const, buttons: ['accel', 'brake', 'a', 'c', 'b'].map((id) => ({ id, label: id })) };
+  it('keeps them apart, off the vehicle in the middle, with Go largest and the rare ones small', () => {
+    for (const [w, h] of [[568, 320], [667, 331], [844, 340], [844, 390], [932, 430]] as const) {
+      const r = controlRegions(computeLayout(w, h).stage, scheme);
+      const at = (id: string) => r.find((c) => c.id === id)!;
+      r.forEach((a, i) => r.slice(i + 1).forEach((b) => expect(overlaps(a, b), `${w}x${h} ${a.id}/${b.id}`).toBe(false)));
+      for (const id of ['brake', 'a', 'c', 'b']) expect(at(id).w).toBeLessThan(at('accel').w);
+      for (const b of r.filter((c) => c.kind === 'button')) { expect(b.x).toBeGreaterThan(w * 0.54); expect(b.w).toBeGreaterThanOrEqual(48); }
+    }
+  });
+  it('moves in from a notch and the home bar', () => {
+    const l = computeLayout(844, 390);
+    const r = controlRegions(clearOf(l, { left: 47, right: 47, bottom: 21 }), scheme);
+    for (const c of r) { expect(c.x).toBeGreaterThan(47); expect(c.x + c.w).toBeLessThan(844 - 47); expect(c.y + c.h).toBeLessThan(390 - 21); }
   });
 });

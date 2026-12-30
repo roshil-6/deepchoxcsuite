@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, skipTutorial, state, test } from './helpers';
+import { clearControls, expect, sideways, skipTutorial, state, test } from './helpers';
 
 /** Street Drift itself, in the real build. */
 const GAME = 'http://localhost:4174/game/street-drift';
@@ -11,16 +11,6 @@ const play = async (page: Page, level?: string) => {
 const speed = async (page: Page) => parseInt(await page.locator('.hud').locator('.dial b, .speed').first().innerText(), 10);
 const only = (name: string) => test.skip(test.info().project.name !== name);
 const learned = (page: Page, more = {}) => page.addInitScript((extra) => localStorage.setItem('slipway.save', JSON.stringify({ tutorials: ['street-drift'], ...extra })), more);
-async function apart(page: Page): Promise<void> {
-  for (const el of await page.locator('.score, .corner').all()) {
-    const a = (await el.boundingBox())!;
-    for (const c of await page.locator('.control, .pause').all()) {
-      const b = (await c.boundingBox())!;
-      expect(a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height, 'HUD covered by a control').toBe(false);
-    }
-  }
-}
-
 test('keyboard: tutorial by drifting, lights, views, help, pause, quit', async ({ page }) => {
   only('desktop');
   test.setTimeout(100_000);
@@ -92,20 +82,16 @@ test('a whole round by hand is saved as points, and rematch is instant', async (
   expect(Date.now() - began).toBeLessThan(1500);
 });
 
-test('phone: a thumb drives the car, HUD stays clear both ways round', async ({ page }) => {
+test('phone: a thumb drives the car, HUD stays clear on every phone shape', async ({ page }) => {
   only('phone');
   test.setTimeout(80_000);
+  await sideways(page);
   await page.goto(GAME);
   await play(page);
   await skipTutorial(page);
   await expect(page.locator('.control')).toHaveCount(6);
-  await apart(page);
-  await page.setViewportSize({ width: 844, height: 390 });
-  await page.waitForTimeout(500);
-  await apart(page);
+  await clearControls(page);
   await page.screenshot({ path: 'test-results/shots/drift-landscape.png' });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForTimeout(400);
   const cdp = await page.context().newCDPSession(page);
   const b = (await page.locator('[data-control="accel"]').boundingBox())!;
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ id: 1, x: b.x + b.width / 2, y: b.y + b.height / 2 }] });
