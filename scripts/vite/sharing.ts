@@ -5,7 +5,9 @@ import { ABOUT, BRAND, STUDIO, TAGLINE } from '../../src/brand.ts';
 
 /** Gives every page its own title, description and link preview, because crawlers and chat apps do not run the site's code. */
 export function sharing(): Plugin {
-  const site = (process.env.SITE_URL ?? '').replace(/\/+$/, '');
+  // Vercel names the site's own address, so nothing has to be set there.
+  const onVercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const site = (process.env.SITE_URL || (onVercel ? `https://${onVercel}` : '')).replace(/\/+$/, '');
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   let out = 'dist';
   let real = true;
