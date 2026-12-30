@@ -1,0 +1,38 @@
+{
+  "name": "northrosc",
+  "private": true,
+  "author": "Honeypot Gaming",
+  "license": "UNLICENSED",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:fixtures": "vite --mode fixtures",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build",
+    "build:fixtures": "vite build --mode fixtures --outDir dist-fixtures",
+    "build:studio": "vite build --mode studio --outDir dist-studio",
+    "brand": "node scripts/brand.mjs",
+    "preview": "vite preview",
+    "test:browser": "npm run build && npm run build:studio && npm run build:fixtures && playwright test"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/unbounded": "^6.0.1",
+    "preact": "^11.3.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

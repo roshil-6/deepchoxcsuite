@@ -1,0 +1,46 @@
+{
+  "slug": "circuit-car-racing",
+  "title": "Circuit Car Racing",
+  "tagline": "Brake late, tuck into the slipstream, bring the car home in one piece.",
+  "category": "racing",
+  "tags": ["cars"],
+  "status": "ready",
+  "bots": true,
+  "scoring": "time",
+  "accent": "#F43F8E",
+  "addedAt": "2026-12-29",
+  "rank": 1,
+  "rules": [
+    "Finish three laps. A lap counts only when you pass every checkpoint in order.",
+    "Follow close behind a car to sit in its slipstream and gain speed.",
+    "Hard hits damage the car, which costs power, grip and straight steering. A lap without a hard hit repairs some of it.",
+    "Grass, wet patches and rain have less grip than dry tarmac.",
+    "Beat the five bots to the line to win. Matching times are a draw.",
+    "Steering and braking help use the same car and the same grip. Turn them off for full control, before a race or while paused.",
+    "Once the first car finishes, everyone else has 45 seconds to reach the line."
+  ],
+  "levels": [
+    { "id": "lakeside", "name": "Lakeside, sunset" },
+    { "id": "harbour", "name": "Harbour, night" },
+    { "id": "ridge", "name": "Storm Ridge, rain" }
+  ],
+  "assists": [
+    { "id": "steer", "name": "Steering help", "line": "Keeps the car on the road through bends", "on": true },
+    { "id": "brake", "name": "Braking help", "line": "Slows down in time for each corner", "on": true },
+    { "id": "line", "name": "Racing line", "line": "Arrows on the road: green go, amber lift, red brake", "on": true }
+  ],
+  "controls": {
+    "stick": "x",
+    "buttons": [
+      { "id": "accel", "label": "Go" },
+      { "id": "brake", "label": "Brake" },
+      { "id": "c", "label": "View" },
+      { "id": "b", "label": "Reset" }
+    ]
+  },
+  "tutorial": [
+    { "id": "go", "touch": "Hold Go to pull away", "keys": "Hold W or ↑ to pull away" },
+    { "id": "steer", "touch": "Drag the left circle to steer", "keys": "Steer with A and D, or ← and →" },
+    { "id": "brake", "touch": "Hold Brake to slow for the corner", "keys": "Hold S or ↓ to slow for the corner" }
+  ]
+}

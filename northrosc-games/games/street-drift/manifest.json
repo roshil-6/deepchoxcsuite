@@ -1,0 +1,51 @@
+{
+  "slug": "street-drift",
+  "title": "Street Drift",
+  "tagline": "Slide deep, chain your corners, bank the combo before a wall takes it.",
+  "category": "racing",
+  "tags": ["cars", "drift"],
+  "status": "ready",
+  "bots": true,
+  "scoring": "points",
+  "accent": "#22D3EE",
+  "addedAt": "2026-12-29",
+  "rank": 4,
+  "rules": [
+    "Score as many points as you can in 75 seconds. The highest banked score wins, and matching scores are a draw.",
+    "Slide with the nose more than 12 degrees off your path. A deeper angle and more speed earn points faster.",
+    "Time spent sliding, swapping sides and clips raise your combo, up to five times the points.",
+    "Drive straight for 1.6 seconds to bank the combo. An open combo is banked when the clock stops.",
+    "Hitting a wall, spinning round or a reset loses the open combo. Banked points are safe, and so is a knock from another car.",
+    "Slide through the painted bars on the inside of a corner for a clip bonus. Sliding on the pavement earns nothing.",
+    "Wet road has less grip. The bots drive the same car on the same grip.",
+    "Drift help and Speed help only move your own stick and pedals. Turn them off for full control, before a round or while paused."
+  ],
+  "levels": [
+    { "id": "neon", "name": "Neon District, wet night" },
+    { "id": "maple", "name": "Maple Pass, morning mist" },
+    { "id": "lagoon", "name": "Lagoon Quarter, sunset" }
+  ],
+  "assists": [
+    { "id": "drift", "name": "Drift help", "line": "Steer the way you want to go and the car slides and catches itself", "on": true },
+    { "id": "speed", "name": "Speed help", "line": "Eases off before corners that are too tight", "on": true },
+    { "id": "line", "name": "Drift guide", "line": "Arrows on the road: green go, pink slide here, red too fast", "on": true }
+  ],
+  "controls": {
+    "stick": "x",
+    "buttons": [
+      { "id": "accel", "label": "Go" },
+      { "id": "brake", "label": "Brake" },
+      { "id": "a", "label": "Slide" },
+      { "id": "c", "label": "View" },
+      { "id": "b", "label": "Reset" }
+    ]
+  },
+  "tutorial": [
+    { "id": "go", "touch": "Hold Go to pull away", "keys": "Hold W or ↑ to pull away" },
+    {
+      "id": "slide", "touch": "Turn into a corner and tap Slide", "keys": "Turn into a corner with A or D and tap Space, the handbrake, to slide",
+      "alt": { "assist": "drift", "touch": "Hold Go and push the circle into the next corner to slide", "keys": "Hold W and steer into the next corner with A or D to slide" }
+    },
+    { "id": "bank", "touch": "Drive straight for a moment to bank your points", "keys": "Drive straight for a moment to bank your points" }
+  ]
+}

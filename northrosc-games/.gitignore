@@ -1,0 +1,15 @@
+# Installed or built, never stored
+node_modules/
+dist/
+dist-*/
+test-results/
+playwright-report/
+.vercel/
+*.log
+
+# Private: keys and settings stay on this computer
+.env
+.env.*
+!.env.example
+*.pem
+*.key
