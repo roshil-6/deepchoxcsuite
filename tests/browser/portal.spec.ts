@@ -207,6 +207,15 @@ test('old addresses answer "not found", and every real page has its own file', a
   for (const href of links) expect((await request.get(at + href)).status(), href).toBe(200);
 });
 
+test('no page promises offline play, installing or popularity', async ({ page }) => {
+  for (const path of ['/', '/search', '/category/racing', '/category/simulation', '/about', '/help', '/privacy', '/profile', '/game/flight-sim']) {
+    await page.goto(`http://localhost:4175${path}`);
+    await expect(page.locator('.foot')).toBeVisible();
+    const text = await page.locator('body').innerText();
+    expect(text, path).not.toMatch(/offline|install|download|trending|popular|in seconds/i);
+  }
+});
+
 test('every page address answers with its own title and share picture', async ({ request }) => {
   test.skip(test.info().project.name !== 'desktop');
   for (const [path, title] of [['', 'Northrosc: '], ['game/flight-sim', 'Flight Sim | '], ['about', 'About | '], ['category/racing', 'Racing | ']]) {

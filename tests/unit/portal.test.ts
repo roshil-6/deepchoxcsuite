@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterGames, NO_FILTERS, trending } from '@/portal/catalogue';
+import { filterGames, NO_FILTERS, inOrder } from '@/portal/catalogue';
 import { columnsFor, packBento } from '@/ui/bento';
 import { fixtureGames as games } from '../fixtures/catalogue';
 
@@ -37,8 +37,8 @@ describe('catalogue', () => {
     expect(slugs({ q: 'BIKE  gp' })).toEqual(['superbike-gp']);
     expect(slugs({ q: 'zzz' })).toEqual([]);
   });
-  it('moves games that get played up the trending row', () => {
-    expect(trending(games, {})[0]!.manifest.slug).toBe('circuit-car-racing');
-    expect(trending(games, { 'flight-sim': 40 })[0]!.manifest.slug).toBe('flight-sim');
+  it('moves games that get played up the first row', () => {
+    expect(inOrder(games, {})[0]!.manifest.slug).toBe('circuit-car-racing');
+    expect(inOrder(games, { 'flight-sim': 40 })[0]!.manifest.slug).toBe('flight-sim');
   });
 });

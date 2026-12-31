@@ -5,8 +5,8 @@ export interface Game { manifest: GameManifest; cover: string; icon?: string; vi
 
 export interface Category { id: CategoryId; name: string; accent: string; line: string }
 export const CATEGORIES: Category[] = [
-  { id: 'racing', name: 'Racing', accent: '#F43F8E', line: 'First to the flag, on tarmac, dirt, water or air.' },
-  { id: 'simulation', name: 'Simulation', accent: '#22D3EE', line: 'Real handling, real limits, no rush.' },
+  { id: 'racing', name: 'Racing', accent: '#F43F8E', line: 'Race cars and bikes, or score points sideways.' },
+  { id: 'simulation', name: 'Simulation', accent: '#22D3EE', line: 'Take off, follow the route and land.' },
 ];
 export const categoryOf = (id: string) => CATEGORIES.find((c) => c.id === id);
 
@@ -49,8 +49,8 @@ export function filterGames(games: Game[], f: Filters): Game[] {
   });
 }
 
-/** Editorial rank, nudged by what gets played on this device. Nothing is sent anywhere. */
-export function trending(games: Game[], plays: SaveData['plays']): Game[] {
+/** Our own order, nudged by what gets played on this device. Nothing is sent anywhere. */
+export function inOrder(games: Game[], plays: SaveData['plays']): Game[] {
   const score = (g: Game) => g.manifest.rank - Math.min(6, Math.log2(1 + (plays[g.manifest.slug] ?? 0)) * 1.5);
   return [...games].sort((a, b) => score(a) - score(b) || a.manifest.title.localeCompare(b.manifest.title));
 }

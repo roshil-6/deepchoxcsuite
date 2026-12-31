@@ -39,10 +39,10 @@ export function sharing(): Plugin {
       const pages: { path: string; title: string; line: string; image: string; unlisted?: boolean }[] = [
         { path: '', title: `${BRAND}: ${TAGLINE}`, line: ABOUT, image: 'og/home.jpg' },
         { path: 'search', title: `Search | ${BRAND}`, line: ABOUT, image: 'og/home.jpg' },
-        { path: 'category/racing', title: `Racing | ${BRAND}`, line: 'First to the flag, on tarmac, dirt, water or air.', image: 'og/home.jpg' },
-        { path: 'category/simulation', title: `Simulation | ${BRAND}`, line: 'Real handling, real limits, no rush.', image: 'og/home.jpg' },
+        { path: 'category/racing', title: `Racing | ${BRAND}`, line: 'Race cars and bikes, or score points sideways.', image: 'og/home.jpg' },
+        { path: 'category/simulation', title: `Simulation | ${BRAND}`, line: 'Take off, follow the route and land.', image: 'og/home.jpg' },
         { path: 'about', title: `About | ${BRAND}`, line: `${BRAND} is made by ${STUDIO}.`, image: 'og/home.jpg' },
-        { path: 'help', title: `Help | ${BRAND}`, line: 'Controls, speed, offline play and saved progress.', image: 'og/home.jpg' },
+        { path: 'help', title: `Help | ${BRAND}`, line: 'Controls, speed and saved progress.', image: 'og/home.jpg' },
         { path: 'privacy', title: `Privacy | ${BRAND}`, line: 'Your progress stays on your device.', image: 'og/home.jpg' },
         // These hold only what is saved on the player's own device, so they stay out of the sitemap.
         { path: 'favourites', title: `Favourites | ${BRAND}`, line: ABOUT, image: 'og/home.jpg', unlisted: true },

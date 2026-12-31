@@ -6,7 +6,7 @@ import { Mark } from '@/ui/Brand';
 import { Hero } from '@/ui/Hero';
 import { Helmet, HELMET_COUNT, Icon } from '@/ui/icons';
 import { Bento, Empty, Film, Section } from '@/ui/tiles';
-import { CATEGORIES, categoryOf, filterGames, findGame, GAMES, NO_FILTERS, trending, type Filters, type Game } from './catalogue';
+import { CATEGORIES, categoryOf, filterGames, findGame, GAMES, NO_FILTERS, inOrder, type Filters, type Game } from './catalogue';
 import { navigate } from './router';
 import { store, useSave } from './state';
 
@@ -15,11 +15,11 @@ const NothingYet = () => <Empty title="No games here yet" text="Games appear her
 
 export function Home() {
   const save = useSave();
-  const hot = trending(GAMES, save.plays);
+  const hot = inOrder(GAMES, save.plays);
   const lead = hot[0];
   const recent = save.recent.flatMap((r) => findGame(r.slug) ?? []);
   const rows: { title: string; accent: string; href?: string; games: Game[] }[] = [
-    { title: 'Trending', accent: '#7C3AED', href: '/search', games: hot },
+    { title: 'All games', accent: '#7C3AED', href: '/search', games: hot },
     ...CATEGORIES.map((c) => ({ title: c.name, accent: c.accent, href: `/category/${c.id}`, games: hot.filter((g) => g.manifest.category === c.id) })),
     { title: 'Continue', accent: '#FBBF24', games: recent },
   ];
@@ -29,23 +29,23 @@ export function Home() {
         <H1>Race it, fly it, drift it</H1>
         {lead ? (
           <>
-            <p class="lead">3D racing and simulation, ready in seconds. Free, with no download and no account.</p>
+            <p class="lead">3D racing and flying in your browser. Free, with no account and no ads.</p>
             <div class="hero-actions">
               <a class="btn go" href={`/game/${lead.manifest.slug}`}><Icon name="play" fill />Play {lead.manifest.title}</a>
               <a class="btn" href="/search"><Icon name="search" />All games</a>
             </div>
           </>
         ) : (
-          <p class="lead">3D racing and simulation in your browser. The first game, Circuit Car Racing, is being built now.</p>
+          <p class="lead">3D racing and flying in your browser.</p>
         )}
       </Hero>
       {rows.filter((r) => r.games.length).map((r) => (
         <Section key={r.title} title={r.title} accent={r.accent} href={r.href}><Bento games={r.games} rows="short" /></Section>
       ))}
-      <section class="promise" aria-label="Why play here">
+      <section class="promise" aria-label="Good to know">
         <Mark size={104} />
-        <div><h2>Starts in seconds</h2><p>Pick a game and go. Nothing to install, nobody asking for an email address.</p></div>
-        <div><h2>Works offline</h2><p>Open a game once and it stays ready for the train, the plane or a bad connection.</p></div>
+        <div><h2>Free to play</h2><p>No account, no adverts and nothing to buy.</p></div>
+        <div><h2>Saved on your device</h2><p>Best results, stages and settings stay in this browser and are not sent to us.</p></div>
         <div><h2>Plays your way</h2><p>Keyboard, gamepad or two thumbs, with driving and flying aids you can switch off.</p></div>
       </section>
     </main>
