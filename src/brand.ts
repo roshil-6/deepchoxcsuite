@@ -3,6 +3,7 @@
 export const STUDIO = 'Honeypot Gaming';
 /** The site. */
 export const BRAND = 'Northrosc';
+export const NOT_FOUND = 'Page not found';
 export const TAGLINE = '3D racing and flying games in your browser';
 export const ABOUT = 'Free 3D racing and simulation games that run in your browser. No download, no account, no ads.';
 /** The Northrosc N. Drawn in a 110 by 120 box that starts at -5, -5. */

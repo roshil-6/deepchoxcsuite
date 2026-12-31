@@ -5,10 +5,11 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/((?!assets/).*)",
-      "destination": "/"
+      "source": "/leaderboard",
+      "destination": "/",
+      "permanent": true
     }
   ],
   "headers": [

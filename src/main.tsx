@@ -3,7 +3,7 @@ import '@fontsource-variable/figtree';
 import './ui/base.css';
 import { render } from 'preact';
 import { useEffect } from 'preact/hooks';
-import { ABOUT, BRAND, STUDIO, TAGLINE } from './brand';
+import { ABOUT, BRAND, NOT_FOUND, STUDIO, TAGLINE } from './brand';
 import { CATEGORIES, categoryOf, findGame, GAMES, loadCatalogue } from './portal/catalogue';
 import { CategoryPage, Favourites, GamePage, Home, NotFound, Profile, Search } from './portal/pages';
 import { About, Help, Privacy } from './portal/info';
@@ -21,7 +21,6 @@ const LINKS: { href: string; label: string; icon: IconName }[] = [
   { href: '/profile', label: 'Profile', icon: 'user' },
 ];
 
-const NOT_FOUND = 'Page not found';
 function App() {
   const { path, query } = useRoute();
   const save = useSave();
@@ -44,7 +43,7 @@ function App() {
   useEffect(() => {
     document.title = title ? `${title} | ${BRAND}` : `${BRAND}: ${TAGLINE}`;
     document.querySelector('meta[name=description]')?.setAttribute('content', line);
-    // The host answers every address with the site, so a wrong one has to say it is not a page.
+    // Moving between pages does not reload the site, so this mark has to come and go here.
     document.querySelector('meta[name=robots]')?.remove();
     if (title === NOT_FOUND) document.head.append(Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex' }));
   }, [title, line]);

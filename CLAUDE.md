@@ -21,6 +21,7 @@ Brand
 - Every game has its own engine, countdown, tunes, cues and knocks in `art/sound.ts`; never reuse another game's. `tests/unit/sound.test.ts` fails if two sound alike.
 - Internal keys still say `slipway` (save key, offline cache). Never rename them: players would lose their scores.
 - `SITE_URL=https://… npm run build` adds the full addresses that link previews, canonical links and sitemap.xml need. On Vercel the address is found automatically.
+- An address with no file gets `404.html` and the 404 status. A new page needs an entry in `scripts/vite/sharing.ts`, or it will be "not found" on the live site.
 
 Design
 

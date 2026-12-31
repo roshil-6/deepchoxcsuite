@@ -5,7 +5,10 @@ export const test = base.extend<{ allowErrors: { on: boolean }; clean: void }>({
   allowErrors: async ({}, use) => use({ on: false }),
   clean: [async ({ page, allowErrors }, use) => {
     const errors: string[] = [];
-    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    // The browser logs a line when the page address itself is "not found". A missing file still fails the test.
+    const wrongAddress = new Set<string>();
+    page.on('response', (r) => { if (r.status() === 404 && r.request().isNavigationRequest()) wrongAddress.add(r.url()); });
+    page.on('console', (m) => { if (m.type() === 'error' && !(m.text().includes('status of 404') && wrongAddress.has(m.location().url))) errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push(e.message));
     await use();
     if (!allowErrors.on) expect(errors).toEqual([]);
