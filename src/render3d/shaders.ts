@@ -9,6 +9,8 @@ uniform sampler2D tDepth;
 uniform mat4 invProj;
 float rawDepth(vec2 uv) { return textureLod(tDepth, uv, 0.0).r; }
 vec3 viewPos(vec2 uv, float d) { vec4 v = invProj * vec4(vec3(uv, d) * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
+// Picks the flatter of two neighbours, but never one that lies off the screen.
+bool after(float next, float before, float at, float gap) { return at - gap < 0.0 || (at + gap < 1.0 && abs(next) < abs(before)); }
 float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 `;
 
@@ -18,16 +20,22 @@ uniform vec2 texel;
 uniform float projScale;
 uniform float radius;
 #define PI 3.14159265
+// This pass is smaller than the depth picture, so each point is rebuilt at the centre of the depth pixel it read. Any other place tilts flat ground and speckles it.
+vec3 pointAt(vec2 uv) {
+  vec2 size = vec2(textureSize(tDepth, 0));
+  vec2 at = (clamp(floor(uv * size), vec2(0.0), size - 1.0) + 0.5) / size;
+  return viewPos(at, rawDepth(at));
+}
 void main() {
   float d = rawDepth(vUv);
   if (d >= 0.99999) { gl_FragColor = vec4(1.0); return; }
-  vec3 p = viewPos(vUv, d);
+  vec3 p = pointAt(vUv);
   if (-p.z > 130.0) { gl_FragColor = vec4(1.0); return; }
-  vec3 r = viewPos(vUv + vec2(texel.x, 0.0), rawDepth(vUv + vec2(texel.x, 0.0))) - p;
-  vec3 l = p - viewPos(vUv - vec2(texel.x, 0.0), rawDepth(vUv - vec2(texel.x, 0.0)));
-  vec3 u = viewPos(vUv + vec2(0.0, texel.y), rawDepth(vUv + vec2(0.0, texel.y))) - p;
-  vec3 b = p - viewPos(vUv - vec2(0.0, texel.y), rawDepth(vUv - vec2(0.0, texel.y)));
-  vec3 n = normalize(cross(abs(r.z) < abs(l.z) ? r : l, abs(u.z) < abs(b.z) ? u : b));
+  vec3 r = pointAt(vUv + vec2(texel.x, 0.0)) - p;
+  vec3 l = p - pointAt(vUv - vec2(texel.x, 0.0));
+  vec3 u = pointAt(vUv + vec2(0.0, texel.y)) - p;
+  vec3 b = p - pointAt(vUv - vec2(0.0, texel.y));
+  vec3 n = normalize(cross(after(r.z, l.z, vUv.x, texel.x) ? r : l, after(u.z, b.z, vUv.y, texel.y) ? u : b));
   vec3 v = normalize(-p);
   float reach = clamp(radius * projScale / -p.z, 3.0, 90.0);
   float jitter = ign(gl_FragCoord.xy);
@@ -49,7 +57,8 @@ void main() {
       for (int i = 0; i < STEPS; i++) {
         float t = (float(i) + jitter2) / float(STEPS);
         vec2 at = vUv + sgn * dir * max(1.0, t * t * reach) * texel;
-        vec3 q = viewPos(at, rawDepth(at)) - p;
+        if (at != clamp(at, 0.0, 1.0)) break;
+        vec3 q = pointAt(at) - p;
         float dist = length(q);
         float fall = clamp(1.0 - dist * dist / (radius * radius), 0.0, 1.0);
         best = max(best, mix(-1.0, dot(q / max(dist, 1e-4), v), fall));
@@ -61,7 +70,8 @@ void main() {
     float c = cos(gamma), k = sin(gamma);
     sum += len * 0.25 * ((c + 2.0 * a0 * k - cos(2.0 * a0 - gamma)) + (c + 2.0 * a1 * k - cos(2.0 * a1 - gamma)));
   }
-  gl_FragColor = vec4(clamp(sum / float(SLICES), 0.0, 1.0));
+  // Fades out with distance, so no line shows where it ends.
+  gl_FragColor = vec4(mix(clamp(sum / float(SLICES), 0.0, 1.0), 1.0, smoothstep(60.0, 130.0, -p.z)));
 }`;
 
 /** Multiplies the scene by AO, smoothing the half-size result without crossing depth edges. */
@@ -73,11 +83,17 @@ uniform float strength;
 void main() {
   vec4 colour = texture2D(tColour, vUv);
   float d = rawDepth(vUv);
+  // Depth changes evenly across a flat surface, so its slope tells what a neighbour on the same surface should read. Ground seen at a low angle then blurs as well as a wall does.
+  vec2 px = 1.0 / vec2(textureSize(tDepth, 0));
+  float r = rawDepth(vUv + vec2(px.x, 0.0)) - d, l = d - rawDepth(vUv - vec2(px.x, 0.0));
+  float u = rawDepth(vUv + vec2(0.0, px.y)) - d, b = d - rawDepth(vUv - vec2(0.0, px.y));
+  vec2 slope = vec2(after(r, l, vUv.x, px.x) ? r : l, after(u, b, vUv.y, px.y) ? u : b) / px;
   float z = viewPos(vUv, d).z;
   float sum = 0.0, weight = 0.0;
   for (int x = -1; x <= 2; x++) for (int y = -1; y <= 2; y++) {
     vec2 at = vUv + (vec2(x, y) - 0.5) * aoTexel;
-    float w = exp(-abs(viewPos(at, rawDepth(at)).z - z) * 6.0 / (1.0 - z * 0.08)) + 1e-4;
+    float level = viewPos(at, min(d + dot(slope, at - vUv), 0.999999)).z;
+    float w = exp(-abs(viewPos(at, rawDepth(at)).z - level) * 6.0 / (1.0 - z * 0.08)) + 1e-4;
     sum += texture2D(tAo, at).r * w;
     weight += w;
   }
