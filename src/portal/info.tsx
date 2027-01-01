@@ -2,7 +2,6 @@ import type { ComponentChildren } from 'preact';
 import { BRAND, STUDIO } from '@/brand';
 import { Mark } from '@/ui/Brand';
 import { GAMES } from './catalogue';
-import { InstallButton } from './install';
 
 const Page = ({ title, lead, children }: { title: string; lead: string; children: ComponentChildren }) => (
   <main class="page"><h1 tabIndex={-1}>{title}</h1><p class="lead">{lead}</p>{children}</main>
@@ -16,7 +15,7 @@ export function About() {
         <div>
           <h2>Everything here is our own</h2>
           <p>The cars, planes, bikes, tracks, cities and sounds are made in code by {STUDIO}. Every film on this site was recorded from the games themselves.</p>
-          <p>There are {GAMES.length} finished games. A new one appears only when it is complete, tested and worth your time.</p>
+          <p>There are {GAMES.length} finished games.</p>
         </div>
       </section>
       <div class="facts">
@@ -41,10 +40,8 @@ export function Help() {
           <p>Driving and flying aids can be switched on or off on the game page or in the pause menu.</p></section>
         <section class="panel"><h2>It runs slowly</h2><p>In your profile, set graphics quality to Low, or leave it on Automatic so the game adjusts itself. Closing other tabs and plugging in a laptop also help.</p><a class="btn" href="/profile">Open graphics settings</a></section>
         <section class="panel"><h2>A game will not start</h2><p>The games need WebGL 2, which current versions of Chrome, Edge, Firefox and Safari have. If you see an error, update the browser and check that hardware acceleration is switched on in its settings.</p></section>
-        <section class="panel"><h2>Play offline</h2><p>Open a game once while online and it keeps working without a connection. Film previews need the internet.</p>
-          <p>On a phone, choose Add to Home Screen in the browser menu for a full-screen icon.</p><InstallButton /></section>
         <section class="panel"><h2>My progress is gone</h2><p>Best results, stages and settings live in this browser on this device. They do not follow you to another device, and clearing site data deletes them.</p></section>
-        <section class="panel"><h2>Motion and sound</h2><p>Animation, motion blur, vibration and volume are all in your profile. If your device asks for reduced motion, the site follows it.</p><a class="btn" href="/profile">Open motion and sound</a></section>
+        <section class="panel"><h2>Motion and sound</h2><p>Animation, motion blur, vibration and volume are all in your profile. Vibration works only on phones and browsers that support it. If your device asks for reduced motion, the site follows it.</p><a class="btn" href="/profile">Open motion and sound</a></section>
       </div>
     </Page>
   );
@@ -54,10 +51,10 @@ export function Privacy() {
   return (
     <Page title="Privacy" lead="The short version: the site keeps your progress on your device and does not send it to us.">
       <div class="facts">
-        <section class="panel"><h2>What is stored</h2><p>Your player name, helmet, favourites, recently played games, best results, unlocked stages and settings are saved in this browser's local storage. Game files are also kept so you can play offline.</p></section>
+        <section class="panel"><h2>What is stored</h2><p>Your player name, helmet, favourites, recently played games, best results, unlocked stages and settings are saved in this browser's local storage. Some game files are also kept in this browser, so they need not be fetched again.</p></section>
         <section class="panel"><h2>What is not there</h2><p>There are no accounts, adverts, analytics, tracking cookies or third-party scripts on this site.</p></section>
         <section class="panel"><h2>What the server sees</h2><p>As with any website, the company that hosts the files receives ordinary requests for them, including your IP address and browser type.</p></section>
-        <section class="panel"><h2>Deleting it</h2><p>Clear the site data for this address in your browser settings. That removes your progress, settings and downloaded games, and cannot be undone.</p></section>
+        <section class="panel"><h2>Deleting it</h2><p>Clear the site data for this address in your browser settings. That removes your progress, settings and the stored game files, and cannot be undone.</p></section>
       </div>
     </Page>
   );

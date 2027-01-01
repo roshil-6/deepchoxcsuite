@@ -19,12 +19,14 @@ Brand
 - The site is called Northrosc. Honeypot Gaming makes it and holds all credits and rights; never credit Northrosc as the maker. Names, links and the mark live in `src/brand.ts`; the lockup is `src/ui/Brand.tsx`. Lilac `--brand` #D7B8FA is for main buttons and chosen items; game accents stay per game.
 - Phones and tablets play sideways only (`src/host/sideways.ts`): upright, the match waits behind a turn-your-phone screen. Check HUD and controls with `clearControls` in `tests/browser/helpers.ts`.
 - Every game has its own engine, countdown, tunes, cues and knocks in `art/sound.ts`; never reuse another game's. `tests/unit/sound.test.ts` fails if two sound alike.
+- Say only what has been checked on the public build. The owner had the offline and install promises, "Trending" and "ready in seconds" removed; do not bring them back. A new category line must fit the games that exist.
 - Internal keys still say `slipway` (save key, offline cache). Never rename them: players would lose their scores.
 - `SITE_URL=https://… npm run build` adds the full addresses that link previews, canonical links and sitemap.xml need. On Vercel the address is found automatically.
+- An address with no file gets `404.html` and the 404 status. A new page needs an entry in `scripts/vite/sharing.ts`, or it will be "not found" on the live site.
 
 Design
 
-- Full-screen cinematic hero with a live game preview, then a dense bento grid: Trending, Racing, Simulation, Continue.
+- Full-screen cinematic hero with a live game preview, then a dense bento grid: All games, Racing, Simulation, Continue.
 - Pages: home, category, search and filters, game, favourites, profile. No leaderboard: the owner had it removed; `/leaderboard` opens home.
 - Colours: background #0B0A1F, surface #17153A, violet #7C3AED, cyan #22D3EE, pink #F43F8E, lime #A3E635, amber #FBBF24.
 - No dead space: every region has content or designed atmosphere. No orphan grid gaps from 360 px to 4K. Text keeps readable breathing room.

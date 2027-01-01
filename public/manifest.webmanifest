@@ -1,6 +1,6 @@
 {
   "id": "/", "name": "Northrosc", "short_name": "Northrosc", "lang": "en",
-  "description": "Free 3D racing and simulation games that run in your browser. No download, no account, no ads.",
+  "description": "Free 3D racing and flying games that run in your browser. No account and no ads.",
   "start_url": "/", "scope": "/", "display": "fullscreen", "display_override": ["fullscreen", "standalone"],
   "background_color": "#0B0A1F", "theme_color": "#0B0A1F", "categories": ["games"],
   "icons": [

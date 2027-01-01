@@ -16,6 +16,22 @@ test('the page, the installed app and the icon use the same name and mark', () =
   expect(read('public/icon.svg')).toContain(MARK);
 });
 
+test('favicon.ico is a real icon with three sizes', () => {
+  const ico = readFileSync('public/favicon.ico');
+  expect([...ico.subarray(0, 6)]).toEqual([0, 0, 1, 0, 3, 0]);
+  [16, 32, 48].forEach((size, i) => {
+    const entry = 6 + 16 * i;
+    const png = ico.subarray(ico.readUInt32LE(entry + 12));
+    expect(ico[entry]).toBe(size);
+    expect(png.toString('latin1', 1, 4)).toBe('PNG');
+    expect(png.readUInt32BE(16)).toBe(size);
+  });
+});
+
+test('the host never answers a wrong address with the home page', () => {
+  expect(JSON.parse(read('vercel.json'))).not.toHaveProperty('rewrites');
+});
+
 test('every finished game has a share picture', () => {
   for (const d of readdirSync('games')) {
     const m = JSON.parse(read(`games/${d}/manifest.json`)) as { slug: string; status: string };

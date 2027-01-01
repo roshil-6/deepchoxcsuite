@@ -182,6 +182,40 @@ test('information pages open from the footer, fit the screen and carry the name'
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
 });
 
+test('old addresses answer "not found", and every real page has its own file', async ({ page, request }) => {
+  test.skip(test.info().project.name !== 'desktop');
+  const at = 'http://localhost:4175';
+  for (const path of ['/crm', '/sign-in', '/guide', '/api/upload', '/game/nope', '/assets/nope.js']) {
+    const res = await request.get(at + path);
+    expect(res.status(), path).toBe(404);
+    const html = await res.text();
+    expect(html, path).toContain('content="noindex"');
+    expect(html, path).not.toContain('rel="canonical"');
+  }
+  await page.goto(`${at}/crm/projects`);
+  await expect(page.getByRole('heading', { name: 'This page does not exist' })).toBeVisible();
+  await page.getByRole('link', { name: 'Go home' }).click();
+  await expect(page.locator('meta[name=robots]')).toHaveCount(0);
+
+  const links = new Set<string>(['/search?q=drift', '/favourites', '/profile']);
+  for (const from of ['/', '/search', '/category/racing', '/category/simulation', '/about', '/help', '/privacy']) {
+    await page.goto(at + from);
+    await expect(page.locator('.foot')).toBeVisible();
+    for (const href of await page.locator('a[href^="/"]').evaluateAll((all) => all.map((a) => a.getAttribute('href')!))) links.add(href);
+  }
+  expect(links.size).toBeGreaterThan(12);
+  for (const href of links) expect((await request.get(at + href)).status(), href).toBe(200);
+});
+
+test('no page promises offline play, installing or popularity', async ({ page }) => {
+  for (const path of ['/', '/search', '/category/racing', '/category/simulation', '/about', '/help', '/privacy', '/profile', '/game/flight-sim']) {
+    await page.goto(`http://localhost:4175${path}`);
+    await expect(page.locator('.foot')).toBeVisible();
+    const text = await page.locator('body').innerText();
+    expect(text, path).not.toMatch(/offline|install|download|trending|popular|in seconds/i);
+  }
+});
+
 test('every page address answers with its own title and share picture', async ({ request }) => {
   test.skip(test.info().project.name !== 'desktop');
   for (const [path, title] of [['', 'Northrosc: '], ['game/flight-sim', 'Flight Sim | '], ['about', 'About | '], ['category/racing', 'Racing | ']]) {

@@ -1,7 +1,7 @@
 // Draws the PNG icons and the link-preview pictures from the mark in src/brand.ts and the game covers.
 // Run after changing either: node scripts/brand.mjs
 import { chromium } from '@playwright/test';
-import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
 const mark = /MARK = '([^']+)'/.exec(readFileSync('src/brand.ts', 'utf8'))[1];
 const data = (file, type) => `data:${type};base64,${readFileSync(file).toString('base64')}`;
@@ -15,13 +15,33 @@ async function shot(path, width, height, html, clear = false) {
   await page.setViewportSize({ width, height });
   await page.setContent(style + html);
   await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
-  await page.screenshot(path.endsWith('.jpg') ? { path, quality: 84, type: 'jpeg' } : { path, omitBackground: clear });
+  return page.screenshot(!path ? { omitBackground: true } : path.endsWith('.jpg') ? { path, quality: 84, type: 'jpeg' } : { path, omitBackground: clear });
 }
 const icon = (size, round, part) => `<div style="width:${size}px;height:${size}px;display:grid;place-items:center;background:#17153a;border-radius:${round ? size * 0.22 : 0}px">${N(size * part)}</div>`;
 await shot('public/icon-192.png', 192, 192, icon(192, true, 0.74), true);
 await shot('public/icon-512.png', 512, 512, icon(512, true, 0.74), true);
 await shot('public/icon-maskable.png', 512, 512, icon(512, false, 0.54));
 await shot('public/apple-touch-icon.png', 180, 180, icon(180, false, 0.68));
+
+// favicon.ico: a small header, one 16-byte entry per size, then the PNGs themselves.
+const sizes = [16, 32, 48];
+const pngs = [];
+for (const s of sizes) pngs.push(await shot('', s, s, icon(s, true, 0.8)));
+const ico = Buffer.alloc(6 + 16 * sizes.length);
+ico.writeUInt16LE(1, 2);
+ico.writeUInt16LE(sizes.length, 4);
+let at = ico.length;
+sizes.forEach((s, i) => {
+  const e = 6 + 16 * i;
+  ico.writeUInt8(s, e);
+  ico.writeUInt8(s, e + 1);
+  ico.writeUInt16LE(1, e + 4);
+  ico.writeUInt16LE(32, e + 6);
+  ico.writeUInt32LE(pngs[i].length, e + 8);
+  ico.writeUInt32LE(at, e + 12);
+  at += pngs[i].length;
+});
+writeFileSync('public/favicon.ico', Buffer.concat([ico, ...pngs]));
 
 mkdirSync('public/og', { recursive: true });
 const games = readdirSync('games').map((d) => ({ d, ...JSON.parse(readFileSync(`games/${d}/manifest.json`, 'utf8')) })).filter((g) => g.status === 'ready');

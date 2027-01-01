@@ -3,11 +3,10 @@ import '@fontsource-variable/figtree';
 import './ui/base.css';
 import { render } from 'preact';
 import { useEffect } from 'preact/hooks';
-import { ABOUT, BRAND, STUDIO, TAGLINE } from './brand';
+import { ABOUT, BRAND, NOT_FOUND, STUDIO, TAGLINE } from './brand';
 import { CATEGORIES, categoryOf, findGame, GAMES, loadCatalogue } from './portal/catalogue';
 import { CategoryPage, Favourites, GamePage, Home, NotFound, Profile, Search } from './portal/pages';
 import { About, Help, Privacy } from './portal/info';
-import { InstallButton } from './portal/install';
 import { registerOffline } from './portal/offline';
 import { useRoute } from './portal/router';
 import { syncMotion, useSave } from './portal/state';
@@ -21,7 +20,6 @@ const LINKS: { href: string; label: string; icon: IconName }[] = [
   { href: '/profile', label: 'Profile', icon: 'user' },
 ];
 
-const NOT_FOUND = 'Page not found';
 function App() {
   const { path, query } = useRoute();
   const save = useSave();
@@ -44,7 +42,7 @@ function App() {
   useEffect(() => {
     document.title = title ? `${title} | ${BRAND}` : `${BRAND}: ${TAGLINE}`;
     document.querySelector('meta[name=description]')?.setAttribute('content', line);
-    // The host answers every address with the site, so a wrong one has to say it is not a page.
+    // Moving between pages does not reload the site, so this mark has to come and go here.
     document.querySelector('meta[name=robots]')?.remove();
     if (title === NOT_FOUND) document.head.append(Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex' }));
   }, [title, line]);
@@ -62,7 +60,7 @@ function App() {
       {page}
       <footer class="foot">
         <div class="foot-brand"><a class="brand" href="/" aria-label={`${BRAND}, home page`}><Lockup size={52} /></a>
-          <p>{ABOUT}</p><InstallButton /></div>
+          <p>{ABOUT}</p></div>
         <nav aria-label="Games"><h2>Games</h2>{GAMES.slice(0, 10).map((g) => <a key={g.manifest.slug} href={`/game/${g.manifest.slug}`}>{g.manifest.title}</a>)}</nav>
         <nav aria-label="Explore"><h2>Explore</h2><a href="/search">All games</a>{CATEGORIES.map((c) => <a key={c.id} href={`/category/${c.id}`}>{c.name}</a>)}<a href="/favourites">Saved</a></nav>
         <nav aria-label={BRAND}><h2>{BRAND}</h2><a href="/about">About</a><a href="/help">Help</a><a href="/privacy">Privacy</a></nav>
